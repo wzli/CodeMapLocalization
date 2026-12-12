@@ -90,11 +90,15 @@ void T(bm, WIDTH, _extract_axiscodes)(AxisCode* row_code, AxisCode* col_code,
     *row_code = T(bm, WIDTH, _extract_column_code)(
             T(col_code->bits.x, WIDTH, ), matrix, mask, min_samples);
     uint8_t offset = count_trailing_zeros(T(col_code->mask.x, WIDTH, ));
-    T(col_code->bits.x, WIDTH, ) >>= offset;
-    T(col_code->mask.x, WIDTH, ) >>= offset;
+    if (offset < (WIDTH)) {
+        T(col_code->bits.x, WIDTH, ) >>= offset;
+        T(col_code->mask.x, WIDTH, ) >>= offset;
+    }
     offset = count_trailing_zeros(T(row_code->mask.x, WIDTH, ));
-    T(row_code->bits.x, WIDTH, ) >>= offset;
-    T(row_code->mask.x, WIDTH, ) >>= offset;
+    if (offset < (WIDTH)) {
+        T(row_code->bits.x, WIDTH, ) >>= offset;
+        T(row_code->mask.x, WIDTH, ) >>= offset;
+    }
 }
 
 uint8_t T(ac, WIDTH, _downsample)(AxisCode* axiscode, float scale) {

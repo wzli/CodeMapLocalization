@@ -43,8 +43,8 @@ class MlsIndex(ctypes.Structure):
 # code_extraction.h
 class CodeBits(ctypes.Union):
     _fields_ = [
-        ('x64', ctypes.c_uint),
-        ('x32', ctypes.c_ulonglong),
+        ('x64', ctypes.c_ulonglong),
+        ('x32', ctypes.c_uint),
         ('data', ctypes.c_uint * 2),
     ]
 
@@ -126,13 +126,6 @@ class VisualOdometry(ctypes.Structure):
 # localization_loop.h
 
 
-class CorrelationArrays():
-    def __init__(self, correlation):
-        self.correlation = correlation
-        correlation.image.__init__(self.image)
-        correlation.buffer.__init__(self.buffer)
-
-
 class LocalizationContext(ctypes.Structure):
     _fields_ = [
         ('derotated_image', ImageMatrix),
@@ -152,18 +145,19 @@ class LocalizationContext(ctypes.Structure):
 
     def __init__(self, libcodemap):
         self.libcodemap = libcodemap
+        self.libcodemap.localization_loop_run.restype = ctypes.c_bool
         self.frame_count = 0
         # create buffers
-        self.derotated_image_array = np.empty((64, 64),
+        self.derotated_image_array = np.zeros((64, 64),
                                               dtype=np.ubyte,
                                               order='C')
-        self.sharpened_image_array = np.empty((62, 62),
+        self.sharpened_image_array = np.zeros((62, 62),
                                               dtype=np.ubyte,
                                               order='C')
-        self.correlation_image_array = np.empty((32, 32),
+        self.correlation_image_array = np.zeros((32, 32),
                                                 dtype=np.csingle,
                                                 order='C')
-        self.correlation_buffer_array = np.empty((32, 32),
+        self.correlation_buffer_array = np.zeros((32, 32),
                                                  dtype=np.csingle,
                                                  order='C')
         # set links to buffers
@@ -182,8 +176,9 @@ class LocalizationContext(ctypes.Structure):
 
     def run(self, frame):
         self.raw_frame = frame
-        location_updated = (1 == self.libcodemap.localization_loop_run(
-            ctypes.byref(self), ImageMatrix(frame)))
+        location_updated = bool(
+            self.libcodemap.localization_loop_run(ctypes.byref(self),
+                                                  ImageMatrix(frame)))
         return location_updated
 
     def get_pipeline_montage(self):

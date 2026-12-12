@@ -90,7 +90,7 @@ static void main_loop(void* pvParameters) {
         assert(!uxQueueSpacesAvailable(frame_queues[i]));
     }
     // map led feedback to image threshold
-    led_feedback = (int*) &loc_ctx.otsu_threshold;
+    led_feedback = &loc_ctx.otsu_threshold;
     // main loop
     for (;;) {
         // fetch frame buffers

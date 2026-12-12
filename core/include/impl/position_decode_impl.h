@@ -19,6 +19,9 @@ uint8_t T(ac, WIDTH, _next_valid_segment)(AxisCode* axiscode, uint8_t code_lengt
     while (*mask && valid_segment_length < code_length) {
         *mask >>= valid_segment_length;
         *bits >>= valid_segment_length;
+        if (!*mask) {
+            return 0;
+        }
         valid_segment_length = count_trailing_zeros(*mask);
         *mask >>= valid_segment_length;
         *bits >>= valid_segment_length;
@@ -63,8 +66,8 @@ AxisPosition T(ac, WIDTH, _decode_position)(AxisCode axiscode, uint8_t stride) {
                 valid_segment_length += lookup_index;
                 lookup_index = 0;
             }
-            if (lookup_index + valid_segment_length >= MLS_INDEX.sequence_length) {
-                valid_segment_length = MLS_INDEX.sequence_length - lookup_index - 1;
+            if (lookup_index + valid_segment_length > MLS_INDEX.sequence_length) {
+                valid_segment_length = MLS_INDEX.sequence_length - lookup_index;
             }
             T(uint, WIDTH, _t)
             expected_code = T(bv32_get_slice_, WIDTH, )(
@@ -83,6 +86,9 @@ AxisPosition T(ac, WIDTH, _decode_position)(AxisCode axiscode, uint8_t stride) {
             best_position = position;
         }
         uint8_t shift = position.span > 0 ? position.span + MLS_INDEX.code_length - 1 : stride;
+        if (shift >= (WIDTH)) {
+            break;
+        }
         *bits >>= shift;
         T(axiscode.mask.x, WIDTH, ) >>= shift;
         valid_segment_length = T(ac, WIDTH, _next_valid_segment)(
@@ -100,9 +106,11 @@ void T(ac, WIDTH, _scale_search_location)(
     uint32_t sample_count = 0;
     uint32_t error_sum = 0;
     T(uint, WIDTH, _t) prev_row_code = 0;
+    T(uint, WIDTH, _t) prev_row_mask = 0;
     T(uint, WIDTH, _t) prev_col_code = 0;
-    AxisPosition row_pos;
-    AxisPosition col_pos;
+    T(uint, WIDTH, _t) prev_col_mask = 0;
+    AxisPosition row_pos = {0};
+    AxisPosition col_pos = {0};
     for (sample.scale = (MLS_INDEX.code_length + 2.0f) / (WIDTH); sample.scale <= 0.7f;
             sample.scale += scale_step) {
         // scale and downsample axis codes
@@ -116,17 +124,21 @@ void T(ac, WIDTH, _scale_search_location)(
         if (sample.bit_errors * (++sample_count) > error_sum) {
             continue;
         }
-        // decode posiiton
+        // decode position
         float scaled_bits = sample.scale * (WIDTH - 4);
         uint8_t max_span = MAX(scaled_bits - MLS_INDEX.code_length, 3);
         uint8_t decode_stride = MAX(max_span / 2, 2);
-        if (prev_row_code != T(sample.row_code.bits.x, WIDTH, )) {
+        if (prev_row_code != T(sample.row_code.bits.x, WIDTH, ) ||
+                prev_row_mask != T(sample.row_code.mask.x, WIDTH, )) {
             row_pos = T(ac, WIDTH, _decode_position)(sample.row_code, decode_stride);
             prev_row_code = T(sample.row_code.bits.x, WIDTH, );
+            prev_row_mask = T(sample.row_code.mask.x, WIDTH, );
         }
-        if (prev_col_code != T(sample.col_code.bits.x, WIDTH, )) {
+        if (prev_col_code != T(sample.col_code.bits.x, WIDTH, ) ||
+                prev_col_mask != T(sample.col_code.mask.x, WIDTH, )) {
             col_pos = T(ac, WIDTH, _decode_position)(sample.col_code, decode_stride);
             prev_col_code = T(sample.col_code.bits.x, WIDTH, );
+            prev_col_mask = T(sample.col_code.mask.x, WIDTH, );
         }
         // calculate location and match quality
         sample.location = deduce_location(row_pos, col_pos);
@@ -136,8 +148,12 @@ void T(ac, WIDTH, _scale_search_location)(
             *match = sample;
         }
     }
-    match->quality *= (1.0f - (float) row_code->n_errors / row_code->n_samples);
-    match->quality *= (1.0f - (float) col_code->n_errors / col_code->n_samples);
+    if (row_code->n_samples == 0 || col_code->n_samples == 0) {
+        match->quality = 0;
+    } else {
+        match->quality *= (1.0f - (float) row_code->n_errors / row_code->n_samples);
+        match->quality *= (1.0f - (float) col_code->n_errors / col_code->n_samples);
+    }
 }
 
 #undef WIDTH

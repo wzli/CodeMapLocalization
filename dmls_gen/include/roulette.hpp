@@ -1,3 +1,4 @@
+#pragma once
 #include <cstdint>
 #include <numeric>
 #include <cassert>
@@ -15,7 +16,6 @@ size_t roulette(const WEIGHT_CONTAINER& weights, uint32_t random_number) {
     do {
         scaled_num -= weights[i];
     } while ((scaled_num > 0 || weights[i] == 0) && (++i < j));
-    assert(i >= 0);
     assert(i < weights.size());
     assert(weights[i] != 0);
     return i;

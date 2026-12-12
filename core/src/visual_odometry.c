@@ -163,17 +163,16 @@ void img_estimate_translation(Correlation* correlation, const ImageMatrix frame)
         float mag_sqr = v2f_norm_sqr(PIXEL(correlation->image, row, col));
         correlation->squared_magnitude_sum += mag_sqr;
         PIXEL(correlation->image, row, col).z = mag_sqr;
-        if (correlation->squared_magnitude_max <= mag_sqr) {
+        if (correlation->squared_magnitude_max < mag_sqr) {
             correlation->squared_magnitude_max = mag_sqr;
             correlation->translation.z = col + I * row;
         }
     }
-    // return early if correlation is empty
-    if (correlation->squared_magnitude_max == 0) {
-        return;
-    }
-    if (correlation->squared_magnitude_max <
-            (correlation->squared_magnitude_sum * correlation->squared_magnitude_threshold)) {
+    // return early if correlation is empty or below threshold
+    if (correlation->squared_magnitude_max == 0 ||
+            correlation->squared_magnitude_max < (correlation->squared_magnitude_sum *
+                                                         correlation->squared_magnitude_threshold)) {
+        correlation->translation.z = 0;
         return;
     }
     // find subpixel shift

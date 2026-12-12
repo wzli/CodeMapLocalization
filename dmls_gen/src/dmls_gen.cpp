@@ -19,21 +19,21 @@ void DmlsGen::set_word_visited(uint32_t word) {
 
 void DmlsGen::generate_dmls(std::vector<bool>& sequence, uint8_t word_length, uint64_t iterations,
         std::function<void(std::vector<bool>& sequence, uint8_t word_length)> new_record_callback) {
-    if (word_length > 32) {
+    if (word_length < 3 || word_length > 30) {
         return;
     }
     _word_length = word_length;
-    _word_visit_counts.clear();
-    _word_visit_counts.resize(1 << _word_length);
-    _word_visit_ids.resize(1 << _word_length, _visit_id);
-    for (uint32_t word = 0; word < (1u << _word_length); ++word) {
+    const uint32_t word_space = 1u << _word_length;
+    _word_visit_counts.assign(word_space, 0);
+    _word_visit_ids.assign(word_space, _visit_id);
+    for (uint32_t word = 0; word < word_space; ++word) {
         uint32_t rword = reverse_bits(word, _word_length);
         uint32_t irword = invert_bits(rword, _word_length);
         if (word == rword || word == irword) {
             _word_visit_ids[word] = PALINDROME;
         }
     }
-    const uint32_t MSB = 1 << (_word_length - 1);
+    const uint32_t MSB = 1u << (_word_length - 1);
     std::vector<float> next_word_weights(4);
     while (--iterations) {
         ++_visit_id;

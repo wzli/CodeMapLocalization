@@ -34,7 +34,24 @@ static int test_phase_correlation() {
     return 0;
 }
 
+static int test_empty_translation_estimate() {
+    Correlation corr = {0};
+    Vector2f img_buf[32 * 32] = {{{0}}};
+    Vector2f prev_buf[32 * 32] = {{{0}}};
+    uint8_t frame_buf[64 * 64] = {0};
+    corr.image = (ImageMatrixComplex){img_buf, {32, 32}};
+    corr.buffer = (ImageMatrixComplex){prev_buf, {32, 32}};
+    corr.squared_magnitude_threshold = 0.01f;
+    ImageMatrix frame = {frame_buf, {64, 64}};
+
+    img_estimate_translation(&corr, frame);
+    test_assert(corr.translation.xy[0] == 0.0f);
+    test_assert(corr.translation.xy[1] == 0.0f);
+    return 0;
+}
+
 int test_visual_odometry() {
     test_run(test_phase_correlation);
+    test_run(test_empty_translation_estimate);
     return 0;
 }

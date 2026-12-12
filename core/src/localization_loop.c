@@ -44,6 +44,10 @@ Vector2f img_derotate(ImageMatrix dst, const ImageMatrix src, uint8_t bg_fill) {
     if (rotation.z != 0) {
         rotation.xy[1] = -rotation.xy[1];
         img_rotate(dst, src, rotation, bg_fill, img_bilinear_interpolation);
+    } else if (dst.size.x == src.size.x && dst.size.y == src.size.y) {
+        IMG_COPY(dst, src);
+    } else {
+        img_rotate(dst, src, (Vector2f){{1, 0}}, bg_fill, img_bilinear_interpolation);
     }
     return rotation;
 }

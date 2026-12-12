@@ -13,8 +13,9 @@ def copy_attributes(obj, dic):
 
 def convert_to_ros_msgs(loc_msg):
     pose_msg = PoseStamped()
-    pose_msg.header.stamp.sec = loc_msg['timestamp'] >> 10
-    pose_msg.header.stamp.nanosec = (loc_msg['timestamp'] & 0x3FF) << 20
+    total_us = loc_msg['timestamp'] << 10
+    pose_msg.header.stamp.sec = total_us // 1_000_000
+    pose_msg.header.stamp.nanosec = (total_us % 1_000_000) * 1000
     pose_msg.pose.position.x = float(loc_msg['odometry']['x'])
     pose_msg.pose.position.y = float(loc_msg['odometry']['y'])
     pose_msg.pose.orientation.w = math.cos(0.5 *

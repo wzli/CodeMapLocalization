@@ -14,7 +14,7 @@ extern TaskHandle_t record_task;
 extern TaskHandle_t csv_log_task;
 extern QueueHandle_t frame_queues[];
 
-extern const int* led_feedback;
+extern const uint8_t* led_feedback;
 extern uint32_t record_frame_count;
 extern LocalizationContext loc_ctx;
 

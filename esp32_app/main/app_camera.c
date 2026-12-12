@@ -27,7 +27,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
-const int* led_feedback;
+const uint8_t* led_feedback;
 static const char* TAG = "camera";
 
 #ifdef CONFIG_LED_ILLUMINATOR_ENABLED
@@ -51,14 +51,12 @@ int led_setpoint = CONFIG_LED_DEFAULT_INTENSITY;
 static void led_control_loop(void* pvParameters) {
     // set default output and feedback
     float led_duty = CONFIG_LED_DEFAULT_INTENSITY;
-    if (!led_feedback) {
-        led_feedback = &led_setpoint;
-    }
     while (true) {
         // run at 5 Hz
         vTaskDelay(20);
         // control LED based on integrated error
-        int error = led_setpoint - *led_feedback;
+        int feedback = led_feedback ? *led_feedback : led_setpoint;
+        int error = led_setpoint - feedback;
         led_duty += error * 0.002f;
         // clamp output
         if (led_duty < 0) {
@@ -75,10 +73,14 @@ static void led_control_loop(void* pvParameters) {
 
 void set_flash_led(int level) {
     ESP_LOGI(TAG, "Set LED intensity to %d", level);
+#ifdef CONFIG_LED_ILLUMINATOR_ENABLED
 #ifdef CONFIG_LED_AUTO_INTENSITY
     led_setpoint = level;
 #else
     set_led_duty(level);
+#endif
+#else
+    (void) level;
 #endif
 }
 
@@ -140,7 +142,7 @@ static void camera_init() {
     gpio_config(&conf);
 #endif
 
-    camera_config_t config;
+    camera_config_t config = {0};
     config.ledc_channel = LEDC_CHANNEL_0;
     config.ledc_timer = LEDC_TIMER_0;
     config.pin_d0 = Y2_GPIO_NUM;

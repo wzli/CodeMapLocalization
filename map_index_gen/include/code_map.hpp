@@ -1,6 +1,9 @@
 #pragma once
-#include <vector>
+#include <algorithm>
 #include <fstream>
+#include <functional>
+#include <string>
+#include <vector>
 
 namespace CodeMap {
 
