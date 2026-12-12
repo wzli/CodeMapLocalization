@@ -26,10 +26,11 @@ Location deduce_location(AxisPosition row_position, AxisPosition col_position) {
 
 bool outlier_filter_location(OutlierFilter* ctx, const ScaleMatch* new_match) {
     assert(ctx && new_match);
-    if (new_match->quality < ctx->quality_threshold) {
+    if (!(new_match->quality >= ctx->quality_threshold)) {
         return false;
     }
-    if (new_match->location.match_size < SQR(ctx->match_length_threshold)) {
+    if (new_match->location.match_size == 0 ||
+            new_match->location.match_size < SQR(ctx->match_length_threshold)) {
         return false;
     }
     if ((new_match->row_code.n_errors * ctx->xor_error_ratio_threshold >

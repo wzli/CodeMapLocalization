@@ -1,4 +1,4 @@
-# mirrors CorrelationMsg in msg_def.h
+# mirrors LocalizationMsg in msg_defs.h
 
 uint32 timestamp
 uint32 frame

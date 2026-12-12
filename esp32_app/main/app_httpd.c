@@ -52,11 +52,13 @@ static int print_heap_info(char* buf, const char* name, uint32_t capabilities) {
 
 static esp_err_t parse_request_param(httpd_req_t* req, const char* param_name, int* param) {
     size_t buf_len = httpd_req_get_url_query_len(req) + 1;
-    if (buf_len < 2 || (httpd_req_get_url_query_str(req, text_buf, buf_len) != ESP_OK) ||
-            (httpd_query_key_value(text_buf, param_name, text_buf, 32) != ESP_OK)) {
+    char val_buf[32];
+    if (buf_len < 2 || buf_len > sizeof(text_buf) ||
+            (httpd_req_get_url_query_str(req, text_buf, buf_len) != ESP_OK) ||
+            (httpd_query_key_value(text_buf, param_name, val_buf, sizeof(val_buf)) != ESP_OK)) {
         return ESP_FAIL;
     }
-    *param = atoi(text_buf);
+    *param = atoi(val_buf);
     return ESP_OK;
 }
 
@@ -109,7 +111,7 @@ static esp_err_t capture_handler(httpd_req_t* req) {
     }
     int64_t fr_start = esp_timer_get_time();
     camera_fb_t* fb = NULL;
-    if (pdTRUE != xQueueReceive(frame_queues[stream], &fb, 20) && fb) {
+    if (pdTRUE != xQueueReceive(frame_queues[stream], &fb, 20) || !fb) {
         ESP_LOGE(TAG, "Frame Queue %d Timeout", stream);
         httpd_resp_send_500(req);
         return ESP_FAIL;
@@ -142,6 +144,9 @@ static esp_err_t capture_handler(httpd_req_t* req) {
 
 static esp_err_t cam_params_handler(httpd_req_t* req) {
     sensor_t* s = esp_camera_sensor_get();
+    if (!s) {
+        return httpd_resp_send_500(req);
+    }
     char* p = text_buf;
     *p++ = '{';
     p += sprintf(p, "\"framesize\":%u,", s->status.framesize);
@@ -212,7 +217,7 @@ static esp_err_t set_cam_param_handler(httpd_req_t* req) {
         return ESP_FAIL;
     }
     sensor_t* s = esp_camera_sensor_get();
-    if ((*(int (*)(sensor_t*, int)) req->user_ctx)(s, val)) {
+    if (!s || !req->user_ctx || (*(int (*)(sensor_t*, int)) req->user_ctx)(s, val)) {
         return httpd_resp_send_500(req);
     }
     httpd_resp_set_hdr(req, "Access-Control-Allow-Origin", "*");

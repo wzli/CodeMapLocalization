@@ -62,8 +62,8 @@ class CodeMapGui:
     def update_frame(self):
         res = CodeMapGui.CAMERA_RES
         # clip position to be within boundary
-        self.pos[0] = np.clip(self.pos[0], 0, self.code_map.shape[0] - res - 1)
-        self.pos[1] = np.clip(self.pos[1], 0, self.code_map.shape[1] - res - 1)
+        self.pos[0] = np.clip(self.pos[0], 0, self.code_map.shape[1] - res - 1)
+        self.pos[1] = np.clip(self.pos[1], 0, self.code_map.shape[0] - res - 1)
         # sync rotation track bar
         cv2.setTrackbarPos('Rotation', 'Navigate', (self.rotation) % 360)
         # crop navigate view from code map
@@ -77,7 +77,7 @@ class CodeMapGui:
         self.navigate = cv2.cvtColor(self.navigate, cv2.COLOR_GRAY2RGB)
         corners = np.array([[-1, -1], [-1, 1], [1, 1], [1, -1]])
         for i, corner in enumerate(corners):
-            corners[i] = np.int0(rot_mat[:, :2].dot(corner)) + (res // 2)
+            corners[i] = np.intp(rot_mat[:, :2].dot(corner)) + (res // 2)
         cv2.drawContours(self.navigate, [corners], 0, (0, 255, 0), 1)
         # convert to float to apply camera distortions
         self.camera = np.float32(self.camera)
@@ -142,20 +142,21 @@ class CodeMapGui:
         if event == cv2.EVENT_LBUTTONDOWN or event == cv2.EVENT_RBUTTONDOWN:
             self.prev_mouse_pos = np.array((x, y))
         elif event == cv2.EVENT_LBUTTONUP or event == cv2.EVENT_RBUTTONUP:
-            del self.prev_mouse_pos
+            if hasattr(self, 'prev_mouse_pos'):
+                del self.prev_mouse_pos
         elif event == cv2.EVENT_MOUSEMOVE and hasattr(self, 'prev_mouse_pos'):
             mouse_pos = np.array((x, y))
             displacement = mouse_pos - self.prev_mouse_pos
             self.prev_mouse_pos = mouse_pos
-            if flags == cv2.EVENT_FLAG_LBUTTON:
+            if flags & cv2.EVENT_FLAG_LBUTTON:
                 self.pos -= displacement
-            elif flags == cv2.EVENT_FLAG_RBUTTON:
+            elif flags & cv2.EVENT_FLAG_RBUTTON:
                 self.rotation += 2 * displacement[0]
                 self.increment_zoom(-displacement[1])
             self.update_frame()
 
     def code_map_mouse_callback(self, event, x, y, flags, param):
-        if flags == cv2.EVENT_FLAG_RBUTTON:
+        if flags & cv2.EVENT_FLAG_RBUTTON:
             border = CodeMapGui.CAMERA_RES // 2
             self.pos[0] = x - border
             self.pos[1] = y - border

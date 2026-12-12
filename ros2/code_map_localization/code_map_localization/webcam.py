@@ -35,7 +35,8 @@ class CodeMapLocalizationWebcam(Node):
     def rx_timer_callback(self):
         loc_msg = self.webcam_stream.update()
         if loc_msg is not None:
-            loc_msg['timestamp'] = int((time.time() - self.start_time) * 1000)
+            loc_msg['timestamp'] = int(
+                (time.time() - self.start_time) * 1_000_000) >> 10
             pose_msg, localization_msg = convert_to_ros_msgs(loc_msg)
             pose_msg.header.frame_id = self.frame_id
             self.pose_publisher.publish(pose_msg)

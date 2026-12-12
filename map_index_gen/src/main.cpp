@@ -35,14 +35,14 @@ int main(int argc, char** argv) {
         switch (opt) {
             case 'w':
                 width = atoi(optarg);
-                if (width == 0) {
+                if (width <= 0) {
                     puts("Invalid width argument");
                     return ERROR_INVALID_ARGUMENT;
                 }
                 break;
             case 'h':
                 height = atoi(optarg);
-                if (height == 0) {
+                if (height <= 0) {
                     puts("Invalid height argument");
                     return ERROR_INVALID_ARGUMENT;
                 }
@@ -104,23 +104,29 @@ int main(int argc, char** argv) {
                   << std::hash<std::string>{}(s) << std::endl;
     }
 
+    if (word_length <= 0 || word_length > 30 || s.size() < static_cast<size_t>(word_length) ||
+            s.size() >= MLSQ_NOT_FOUND) {
+        puts("Error: invalid word_length or sequence length out of uint16 range");
+        return ERROR_INVALID_ARGUMENT;
+    }
+
     puts("Processing Code Sequence ...");
 
     const size_t positions_length = s.size() - word_length + 1;
     const uint16_t sequence_chunks = (s.size() / 32) + ((s.size() % 32) > 0);
     std::unique_ptr<uint32_t[]> sequence(new uint32_t[sequence_chunks]);
     std::unique_ptr<uint16_t[]> sorted_positions(new uint16_t[positions_length]);
-    std::unique_ptr<uint16_t[]> test_lookup(new uint16_t[1 << word_length]);
+    std::unique_ptr<uint16_t[]> test_lookup(new uint16_t[1u << word_length]);
     sequence[sequence_chunks - 1] = 0;
 
-    for (int32_t i = 0; i < (1 << word_length); i++) {
+    for (uint32_t i = 0; i < (1u << word_length); i++) {
         test_lookup[i] = MLSQ_NOT_FOUND;
     }
 
     for (uint32_t i = 0, word = 0; i < s.size(); ++i) {
         word >>= 1;
         if (s[i] == '1') {
-            word |= 1 << (word_length - 1);
+            word |= 1u << (word_length - 1);
             bv32_set_bit(sequence.get(), i);
         } else if (s[i] == '0') {
             bv32_clear_bit(sequence.get(), i);
@@ -218,7 +224,7 @@ int main(int argc, char** argv) {
     mlsq_index_file << "    " << std::dec << s.size() << ",\n";
     mlsq_index_file << "    " << std::dec << word_length << ",\n};\n";
     mlsq_index_file.close();
-    puts("LookupTable file succesfully generated");
+    puts("LookupTable file successfully generated");
     puts("Generating Code Map ...");
     std::vector<std::string> x_codes, y_codes;
     if (width > 0) {
@@ -244,6 +250,6 @@ int main(int argc, char** argv) {
             CodeMap::save_pbm(name, x_codes[x], y_codes[y]);
         }
     }
-    puts("CodeMap file succesfully generated");
+    puts("CodeMap file successfully generated");
     return SUCCESS;
 }

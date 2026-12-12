@@ -104,11 +104,15 @@ void generate_pipeline_montage(
     ImageMatrix tmp_img = {(uint8_t*) (mask + 64), raw.size};
     IMG_SET_SIZE(*dst, raw.size.x * 3, raw.size.y * 2);
     // write correlation image to bottom left
-    FOR_EACH_PIXEL(tmp_img) {
-        // normalize to 255
-        PIXEL(tmp_img, row, col) = 255 *
-                                   PIXEL(loc_ctx->odom.correlation.image, row / 2, col / 2).xy[0] /
-                                   loc_ctx->odom.correlation.squared_magnitude_max;
+    if (loc_ctx->odom.correlation.squared_magnitude_max > 0) {
+        FOR_EACH_PIXEL(tmp_img) {
+            // normalize to 255
+            PIXEL(tmp_img, row, col) =
+                    255 * PIXEL(loc_ctx->odom.correlation.image, row / 2, col / 2).xy[0] /
+                    loc_ctx->odom.correlation.squared_magnitude_max;
+        }
+    } else {
+        IMG_FILL(tmp_img, 0);
     }
     // roll to center
     for (int16_t row = 0; row < tmp_img.size.y / 2; ++row) {

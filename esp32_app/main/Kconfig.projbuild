@@ -9,7 +9,7 @@ config RECORD_CSV_LOG_ENABLE
 
 config RECORD_CSV_LOG_FILENAME
     depends on RECORD_CSV_LOG_ENABLE
-    string "Record Raw Frames Filename"
+    string "Record CSV Log Filename"
     default "data.csv"
     help
     Name of the csv file to save data to.

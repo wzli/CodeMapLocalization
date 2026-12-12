@@ -65,6 +65,14 @@ static int test_bv32_scale() {
     bv32_scale(dst, src, 64, 16, 100);
     test_assert(dst[0] == 0);
     test_assert(dst[1] == 0);
+
+    // verify src_len > 256 does not truncate src_idx to uint8_t
+    uint32_t long_src[10] = {0};
+    uint32_t long_dst[10] = {0};
+    bv32_set_bit(long_src, 260);
+    bv32_scale(long_dst, long_src, 320, 320, 1.0f);
+    test_assert(bv32_get_bit(long_dst, 4) == 0);
+    test_assert(bv32_get_bit(long_dst, 260) == 1);
     return 0;
 }
 
@@ -81,13 +89,17 @@ static int test_invert_bits() {
 }
 
 static int test_reverse_bits() {
+    test_assert(mask_bits_32(0) == 0);
+    test_assert(mask_bits_64(0) == 0);
+    test_assert(reverse_bits(0xFFu, 0) == 0);
+    test_assert(reverse_bits(0xFFull, 0) == 0);
     test_assert(reverse_bits(1, 3) == (1 << 2));
     test_assert(reverse_bits(1, 32) == (1u << 31));
     test_assert(reverse_bits(0xf0f0f0f0, 32) == 0x0f0f0f0f);
     test_assert(reverse_bits(0xF00000f0, 8) == 0xf);
     // test 64 bit
     test_assert(reverse_bits(1ull, 64) == (1ull << 63));
-    test_assert(reverse_bits(0xf0f0f0f0ull << 32, 64) == reverse_bits(0x0f0f0f0f0, 32));
+    test_assert(reverse_bits(0xf0f0f0f0ull << 32, 64) == reverse_bits(0xf0f0f0f0u, 32));
     return 0;
 }
 

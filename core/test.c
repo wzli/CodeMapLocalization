@@ -67,6 +67,7 @@ int main(int argc, char** argv) {
         img_save_to_pgm(output_image, file_name);
     }
     // deallocate context
+    fclose(fp);
     free(text_buf);
     free(loc_ctx.odom.correlation.buffer.data);
     free(loc_ctx.odom.correlation.image.data);

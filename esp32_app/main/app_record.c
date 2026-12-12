@@ -79,6 +79,10 @@ static void record_loop(void* pvParameters) {
             }
         }
     }
+    record_task = NULL;
+    f_close(rec);
+    free(rec);
+    vTaskDelete(NULL);
 }
 
 static void csv_log_loop(void* pvParameters) {
@@ -130,12 +134,12 @@ void app_record_main() {
         // create new folder
         ESP_LOGI(TAG, "create new folder ...");
         do {
-            sprintf(text_buf, "%d", path_index);
+            sprintf(text_buf, "%u", path_index);
             fresult = f_mkdir(text_buf);
-        } while (FR_OK != fresult && ++path_index);
+        } while (FR_EXIST == fresult && ++path_index);
 #if CONFIG_RECORD_CSV_LOG_ENABLE
         // create new csv log
-        sprintf(text_buf, "%d/%s", path_index, CONFIG_RECORD_CSV_LOG_FILENAME);
+        sprintf(text_buf, "%u/%s", path_index, CONFIG_RECORD_CSV_LOG_FILENAME);
         ESP_LOGI(TAG, "creating %s ...", text_buf);
         csv_log = malloc(sizeof(FIL));
         fresult = f_open(csv_log, text_buf, FA_WRITE | FA_CREATE_NEW);
@@ -147,12 +151,13 @@ void app_record_main() {
 #endif
 #if CONFIG_RECORD_RAW_FRAMES_ENABLE
         // create new recording
-        sprintf(text_buf, "%d/%s", path_index, CONFIG_RECORD_RAW_FRAMES_FILENAME);
+        sprintf(text_buf, "%u/%s", path_index, CONFIG_RECORD_RAW_FRAMES_FILENAME);
         ESP_LOGI(TAG, "creating %s ...", text_buf);
         FIL* recording = malloc(sizeof(FIL));
         fresult = f_open(recording, text_buf, FA_WRITE | FA_CREATE_NEW);
         if (fresult != FR_OK) {
             ESP_LOGE(TAG, "failed to create %s error %d", text_buf, fresult);
+            free(recording);
         } else {
             // create record task
             xTaskCreatePinnedToCore(record_loop, "record", 4096, recording, 7, &record_task, 0);

@@ -40,6 +40,13 @@ static int test_localization_loop_run() {
             test_assert(ABS(ctx->scale_match.scale - 0.5f) < 0.01f);
             test_assert(ctx->scale_match.location.match_size > SQR(12));
         }
+    // verify uniform/blank frame updates derotated_image and does not produce NaN
+    IMG_FILL(image, 42);
+    test_assert(!localization_loop_run(ctx, image));
+    test_assert(!isnan(ctx->scale_match.quality));
+    test_assert(ctx->scale_match.quality == 0.0f);
+    test_assert(PIXEL(ctx->derotated_image, 0, 0) == 42);
+
     free(image.data);
     free(ctx->derotated_image.data);
     free(ctx->odom.correlation.image.data);

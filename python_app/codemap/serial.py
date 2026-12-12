@@ -23,7 +23,7 @@ class CsvRxStream:
         self.log_file = None
         if log_file:
             self.log_file = open(log_file, 'w')
-            self.log_file.write(CsvRxStream.CSV_HEADERS_STRING + ',\n')
+            self.log_file.write(CsvRxStream.CSV_HEADERS_STRING + '\n')
 
     def read_message(self):
         line_bytes = self.serial.readline()

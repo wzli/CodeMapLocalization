@@ -33,7 +33,7 @@ int main(int argc, char** argv) {
                           << std::endl;
             });
     if (dmls_sequence.empty()) {
-        std::cout << "word length must be between 1 to 32" << std::endl;
+        std::cout << "word length must be between 3 to 30" << std::endl;
     }
     return 0;
 }

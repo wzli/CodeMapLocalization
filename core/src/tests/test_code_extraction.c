@@ -89,21 +89,21 @@ static int test_estimate_bit_triplet_offset() {
     bits[2] <<= 1;
     bit_errors = estimate_bit_triplet_offset(&offset, bits, mask, 3 * 32);
     test_assert(offset == 1);
-    test_assert(offset <= 3);
+    test_assert(bit_errors <= 3);
 
     bits[0] <<= 1;
     bits[1] <<= 1;
     bits[2] <<= 1;
     bit_errors = estimate_bit_triplet_offset(&offset, bits, mask, 3 * 32);
     test_assert(offset == 2);
-    test_assert(offset <= 4);
+    test_assert(bit_errors <= 4);
 
     bits[0] <<= 1;
     bits[1] <<= 1;
     bits[2] <<= 1;
     bit_errors = estimate_bit_triplet_offset(&offset, bits, mask, 3 * 32);
     test_assert(offset == 0);
-    test_assert(offset <= 5);
+    test_assert(bit_errors <= 5);
     return 0;
 }
 
@@ -161,6 +161,27 @@ static int test_downsample_triplet_code() {
     test_assert(bv32_get_bit(dst_mask, 2) == 1);
     test_assert(bv32_get_bit(dst_mask, 3) == 1);
     test_assert(bv32_get_bit(dst_mask, 4) == 0);
+
+    // verify src_len < 3 does not underflow and src_len > 256 does not overflow uint8_t offset
+    uint32_t short_bits[1] = {0x3};
+    uint32_t short_mask[1] = {0x3};
+    bit_errors = downsample_triplet_code(dst_bits, dst_mask, 32, short_bits, short_mask, 2, 0);
+    test_assert(bit_errors == 0);
+    test_assert(dst_mask[0] == 0);
+
+    uint32_t long_src_bits[10] = {0};
+    uint32_t long_src_mask[10] = {0};
+    uint32_t long_dst_bits[4] = {0};
+    uint32_t long_dst_mask[4] = {0};
+    for (uint32_t k = 270; k < 273; ++k) {
+        bv32_set_bit(long_src_bits, k);
+        bv32_set_bit(long_src_mask, k);
+    }
+    bit_errors = downsample_triplet_code(
+            long_dst_bits, long_dst_mask, 128, long_src_bits, long_src_mask, 300, 0);
+    test_assert(bit_errors == 0);
+    test_assert(bv32_get_bit(long_dst_mask, 90) == 1);
+    test_assert(bv32_get_bit(long_dst_bits, 90) == 1);
 
     return 0;
 }

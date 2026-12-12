@@ -34,12 +34,15 @@ static esp_err_t dsp_fft_2d(ImageMatrixComplex frame, bool inverse) {
 
 void fast_fourier_transform(float complex* data, int len, int stride, bool inverse) {
     assert(stride == 1);
+    (void) stride;
     esp_err_t esp_error = dsp_fft((float*) data, len, inverse);
     assert(esp_error == ESP_OK);
+    (void) esp_error;
 }
 
 void fft_2d(float complex* data, int x_len, int y_len, bool inverse) {
     ImageMatrixComplex image = {(Vector2f*) data, {x_len, y_len}};
     esp_err_t esp_error = dsp_fft_2d(image, inverse);
     assert(esp_error == ESP_OK);
+    (void) esp_error;
 }

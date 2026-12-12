@@ -25,6 +25,9 @@ static int test_ac32_next_valid_segment() {
     test_assert(ac32_next_valid_segment(&test_code, 15) == 0);
     test_assert(test_code.bits.x32 == 0);
     test_assert(test_code.mask.x32 == 0);
+    test_code = (AxisCode){{.x32 = 0xF}, {.x32 = 0xF}, 0, 1};
+    test_assert(ac32_next_valid_segment(&test_code, 15) == 0);
+    test_assert(test_code.mask.x32 == 0);
     return 0;
 }
 
@@ -154,6 +157,23 @@ static int test_location_decode_truncated_blocks() {
     return 0;
 }
 
+static int test_location_decode_sequence_boundary() {
+    uint16_t end_pos = MLS_INDEX.sequence_length - 32;
+    uint32_t end_code = bv32_get_slice(MLS_INDEX.sequence, end_pos, 32);
+    AxisCode ac = {{.x32 = end_code}, {.x32 = ~0u}, 0, 32};
+    AxisPosition pos = ac32_decode_position(ac, 1);
+    test_assert(pos.span == 33 - MLS_INDEX.code_length);
+    test_assert(pos.center == end_pos + pos.span / 2);
+
+    // verify scale search with empty codes produces 0 quality (not NaN)
+    AxisCode empty_code = {0};
+    ScaleMatch match = {0};
+    ac64_scale_search_location(&match, &empty_code, &empty_code, 0.05f);
+    test_assert(match.quality == 0.0f);
+    test_assert(!isnan(match.quality));
+    return 0;
+}
+
 int test_location_decode() {
     test_run(test_ac32_next_valid_segment);
     test_run(test_ac64_next_valid_segment);
@@ -161,5 +181,6 @@ int test_location_decode() {
     test_run(test_location_decode_reversed_blocks);
     test_run(test_location_decode_punctured_blocks);
     test_run(test_location_decode_truncated_blocks);
+    test_run(test_location_decode_sequence_boundary);
     return 0;
 }

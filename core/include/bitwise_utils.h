@@ -38,10 +38,10 @@ void bm64_transpose(BitMatrix64 matrix);
 
 #define mask_bits mask_bits_32
 static inline uint32_t mask_bits_32(uint8_t n) {
-    return ~0u >> (32 - n);
+    return n ? (~0u >> (32 - n)) : 0;
 }
 static inline uint64_t mask_bits_64(uint8_t n) {
-    return ~0ull >> (64 - n);
+    return n ? (~0ull >> (64 - n)) : 0;
 }
 
 #define invert_bits(X, N) \
@@ -71,11 +71,11 @@ static inline uint8_t count_bits_64(uint64_t x) {
 // bit vector operations
 
 static inline void bv32_set_bit(uint32_t* vector, uint32_t k) {
-    vector[k >> 5] |= 1 << (k & 0x1F);
+    vector[k >> 5] |= 1u << (k & 0x1F);
 }
 
 static inline void bv32_clear_bit(uint32_t* vector, uint32_t k) {
-    vector[k >> 5] &= ~(1 << (k & 0x1F));
+    vector[k >> 5] &= ~(1u << (k & 0x1F));
 }
 
 static inline bool bv32_get_bit(const uint32_t* vector, uint32_t k) {

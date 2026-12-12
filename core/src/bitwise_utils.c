@@ -28,6 +28,9 @@ void bm64_transpose(BitMatrix64 A) {
 
 uint32_t reverse_bits_32(uint32_t x, uint8_t n) {
     assert(n <= 32);
+    if (n == 0) {
+        return 0;
+    }
     x &= mask_bits_32(n);
     uint32_t r = x & 1;
     for (x >>= 1; x; x >>= 1) {
@@ -40,6 +43,9 @@ uint32_t reverse_bits_32(uint32_t x, uint8_t n) {
 
 uint64_t reverse_bits_64(uint64_t x, uint8_t n) {
     assert(n <= 64);
+    if (n == 0) {
+        return 0;
+    }
     x &= mask_bits_64(n);
     uint64_t r = x & 1;
     for (x >>= 1; x; x >>= 1) {
@@ -80,7 +86,7 @@ uint32_t bv32_scale(
     float src_inc = 1.0f / scale;
     bv32_clear_all(dst, dst_len);
     while (dst_idx < dst_len && src_idx < src_len) {
-        if (bv32_get_bit(src, (uint8_t) src_idx)) {
+        if (bv32_get_bit(src, (uint32_t) src_idx)) {
             bv32_set_bit(dst, dst_idx);
         }
         ++dst_idx;
