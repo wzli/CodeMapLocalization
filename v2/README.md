@@ -2,6 +2,8 @@
 
 Absolute 2D+yaw indoor localization from a single 64×64 grayscale camera frame (designed for the same **ESP32-CAM / OV2640** hardware as v1), rebuilt from scratch around:
 
+> **Deep technical guide:** See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the full mathematical derivation, pipeline walkthrough, memory/stack budget, tuning reference, and visual debugging guide.
+
 1. **Gabrić–Sawada (CPM 2024) Binary Orientable Sequences ($\text{OS}_2(n-1)$)** integrated to provably near-optimal **Differential M-Like Sequences (DMLS)** in milliseconds ($n = 20 \Rightarrow 252{,}453$ bits in 10.4 ms — **4.39× longer** than v1's greedy search).
 2. **Carrier-Modulated Binary Outer-XOR Map** ($B(u,v) = S_X[u] \oplus S_Y[v]$, rendered as centered white squares of duty `0.625` on black), injecting sharp carrier peaks at $(\pm\mathbf{k}_1, \pm\mathbf{k}_2)$ in the 2D FFT for single-shot rotation, arbitrary scale (2.2–4.0 px/cell), affine shear, and sub-0.01-cell phase without any brute-force pitch sweep.
 3. **Coarse-to-Fine 8-DoF Perspective Homography Refinement** via 3×3 $\to$ 5×5 baseband carrier phase unwrapping + damped Gauss-Newton in pure C99 (handles up to 30° pitch and combined 25°/15° pitch+roll tilt).
@@ -22,6 +24,7 @@ Absolute 2D+yaw indoor localization from a single 64×64 grayscale camera frame 
 
 ```text
 CodeMapLocalizationV2/
+├── docs/                    # Deep technical architecture, math, tuning & debugging guide (ARCHITECTURE.md)
 ├── seq_gen/                 # C++17 Gabrić–Sawada OS_2(m) -> DMLS(m+1) generator + 4-symmetry verifier
 ├── sequences/               # Generated YAML sequences (gs_dmls_16.yaml, gs_dmls_18.yaml)
 ├── map_gen/                 # C++17 map tile (PGM) & prefix-bucketed C index generator
