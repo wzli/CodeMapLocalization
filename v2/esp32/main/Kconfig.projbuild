@@ -1,0 +1,35 @@
+menu "CodeMapLocalization v2"
+
+config CM2_PULSED_STROBE_ENABLE
+    bool "Enable pulsed LED strobe for shrouded pseudo-global-shutter capture"
+    default n
+    help
+        Pulse the onboard flash LED (GPIO 4 on AI-Thinker ESP32-CAM) with a short
+        high-intensity burst inside a light-tight camera shroud to freeze high-speed
+        motion blur and rolling-shutter skew on the OV2640 sensor.
+
+config CM2_STROBE_US
+    int "Pulsed LED strobe duration (microseconds)"
+    depends on CM2_PULSED_STROBE_ENABLE
+    range 30 1000
+    default 150
+    help
+        Duration of each LED illumination pulse in microseconds.
+
+config CM2_STROBE_GPIO
+    int "Strobe LED GPIO pin"
+    depends on CM2_PULSED_STROBE_ENABLE
+    range 0 39
+    default 4
+    help
+        GPIO pin driving the illumination LED (GPIO 4 on AI-Thinker ESP32-CAM).
+
+config CM2_QEMU_SELFTEST
+    bool "Run synthetic camera self-test & benchmark on emulated ESP32 (QEMU)"
+    default n
+    help
+        Skip OV2640 hardware initialization and run an automated localization,
+        perspective, noise, trajectory, stack-high-water-mark, and cycle-count
+        self-test inside FreeRTOS on Core 1 for QEMU verification.
+
+endmenu
