@@ -77,9 +77,17 @@ int main(int argc, char** argv) {
     int word_length = atoi(s.c_str());
     std::cout << "parsed word_length: " << word_length << std::endl;
 
-    std::getline(file, s, ' ');
-    std::getline(file, s);
-    size_t sequence_length = std::stoul(s);
+    if (!std::getline(file, s, ' ') || !std::getline(file, s)) {
+        puts("Error: failed to parse sequence_length from YAML");
+        return ERROR_INVALID_ARGUMENT;
+    }
+    size_t sequence_length = 0;
+    try {
+        sequence_length = std::stoul(s);
+    } catch (const std::exception& e) {
+        std::cerr << "Error: invalid sequence_length: " << e.what() << std::endl;
+        return ERROR_INVALID_ARGUMENT;
+    }
     std::cout << "parsed sequence_length: " << sequence_length << std::endl;
 
     std::getline(file, s, ' ');

@@ -104,7 +104,7 @@ static void main_loop(void* pvParameters) {
         int64_t frame_time = esp_timer_get_time();
         // start recording raw image
         if (record_task) {
-            xTaskNotify(record_task, (uint32_t) claimed_buffers[0], eSetValueWithOverwrite);
+            record_submit_frame(claimed_buffers[0]);
         }
         // assign buffers to localization context
         loc_ctx.derotated_image = images[1];

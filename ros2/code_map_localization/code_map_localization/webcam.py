@@ -17,12 +17,13 @@ class CodeMapLocalizationWebcam(Node):
         self.pose_publisher = self.create_publisher(PoseStamped, 'pose', 1)
         self.localization_publisher = self.create_publisher(
             Localization, 'localization', 1)
-        # parse serial device
-        capture_device = self.declare_parameter("capture_device")
-        capture_device = capture_device._value if capture_device else 0
+        # parse capture device
+        capture_device = self.declare_parameter("capture_device", 0).value
+        if capture_device is None:
+            capture_device = 0
         # parse frame_id
-        self.frame_id = self.declare_parameter("frame_id")
-        self.frame_id = self.frame_id._value if self.frame_id else 'map'
+        self.frame_id = self.declare_parameter(
+            "frame_id", 'map').value or 'map'
         # ceate webcam stream
         self.webcam_stream = WebCamLocalization(libcodemap, capture_device)
         # print start message

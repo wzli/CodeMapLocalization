@@ -32,6 +32,9 @@ static const char* TAG = "camera";
 
 #ifdef CONFIG_LED_ILLUMINATOR_ENABLED
 void set_led_duty(int duty) {
+    if (duty < 0) {
+        duty = 0;
+    }
     if (duty > CONFIG_LED_MAX_INTENSITY) {
         duty = CONFIG_LED_MAX_INTENSITY;
     }
@@ -173,6 +176,10 @@ static void camera_init() {
     }
 
     sensor_t* s = esp_camera_sensor_get();
+    if (!s) {
+        ESP_LOGE(TAG, "Failed to get camera sensor");
+        return;
+    }
     // initial sensors are flipped vertically and colors are a bit saturated
     if (s->id.PID == OV3660_PID) {
         s->set_vflip(s, 1);        // flip it back

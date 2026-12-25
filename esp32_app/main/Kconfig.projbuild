@@ -223,7 +223,7 @@ config CAMERA_PIN_PCLK
     depends on CAMERA_MODEL_CUSTOM
     int "PCLK pin"
     range 0 39
-    default 25
+    default 22
     help
         Select Camera PCLK pin.
 

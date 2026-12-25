@@ -14,7 +14,7 @@ setup(
         ('share/' + package_name, ['package.xml']),
         (os.path.join('share', package_name), glob('launch/*.launch.py')),
     ],
-    install_requires=['setuptools', 'opencv-python'],
+    install_requires=['setuptools', 'opencv-python', 'numpy', 'pyserial'],
     zip_safe=True,
     maintainer='wzli',
     maintainer_email='me@wenzheng.li',

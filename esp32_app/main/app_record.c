@@ -4,6 +4,7 @@
 #include "esp_vfs_fat.h"
 #include "sdmmc_cmd.h"
 #include <string.h>
+#include "freertos/semphr.h"
 #include "global.h"
 
 /* global data */
@@ -14,6 +15,28 @@ TaskHandle_t csv_log_task;
 /* static data */
 static const char* TAG = "record";
 static char text_buf[512];
+
+#if CONFIG_RECORD_RAW_FRAMES_ENABLE
+static uint8_t record_buf[64 * 64];
+static camera_fb_t record_fb;
+static SemaphoreHandle_t record_free_sem;
+
+void record_submit_frame(const camera_fb_t* fb) {
+    if (!record_task || !record_free_sem || !fb || !fb->buf || fb->len > sizeof(record_buf)) {
+        return;
+    }
+    if (xSemaphoreTake(record_free_sem, 0) == pdTRUE) {
+        memcpy(record_buf, fb->buf, fb->len);
+        record_fb = *fb;
+        record_fb.buf = record_buf;
+        xTaskNotify(record_task, (uint32_t) &record_fb, eSetValueWithOverwrite);
+    }
+}
+#else
+void record_submit_frame(const camera_fb_t* fb) {
+    (void) fb;
+}
+#endif
 
 #define PART_BOUNDARY "123456789000000000000987654321"
 static const char* STREAM_CONTENT_TYPE = "multipart/x-mixed-replace;boundary=" PART_BOUNDARY;
@@ -71,6 +94,11 @@ static void record_loop(void* pvParameters) {
         if (!frame2jpg_cb(fb_ptr, 80, jpg_encode_stream, rec)) {
             ESP_LOGE(TAG, "failed to encode jpeg");
         }
+#if CONFIG_RECORD_RAW_FRAMES_ENABLE
+        if (record_free_sem) {
+            xSemaphoreGive(record_free_sem);
+        }
+#endif
         f_write(rec, STREAM_BOUNDARY, STREAM_BOUNDARY_LEN, &bytes_written);
         if ((record_frame_count & 0x1FF) == 0) {
             FRESULT fresult = f_sync(rec);
@@ -122,6 +150,12 @@ static void csv_log_loop(void* pvParameters) {
 
 void app_record_main() {
     FIL* csv_log = NULL;
+#if CONFIG_RECORD_RAW_FRAMES_ENABLE
+    record_free_sem = xSemaphoreCreateBinary();
+    if (record_free_sem) {
+        xSemaphoreGive(record_free_sem);
+    }
+#endif
 #if CONFIG_RECORD_CSV_LOG_ENABLE || CONFIG_RECORD_RAW_FRAMES_ENABLE
     // init sd card
     if (ESP_OK == init_sdcard()) {

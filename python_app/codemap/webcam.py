@@ -20,9 +20,11 @@ class WebCamLocalization:
         # convert to grayscale
         frame = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
         # crop center square
-        center = frame.shape[1] // 2
-        offset = frame.shape[0] // 2
-        frame = frame[:, center - offset:center + offset]
+        h, w = frame.shape
+        side = min(h, w)
+        y0 = (h - side) // 2
+        x0 = (w - side) // 2
+        frame = frame[y0:y0 + side, x0:x0 + side]
         # resize to 64x64
         frame = cv2.resize(frame, (64, 64))
         # run localization

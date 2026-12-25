@@ -14,15 +14,13 @@ class CodeMapLocalizationSerial(Node):
         self.localization_publisher = self.create_publisher(
             Localization, 'localization', 1)
         # parse serial device
-        serial_device = self.declare_parameter("serial_device")
-        serial_device = serial_device._value if serial_device else '/dev/ttyUSB0'
+        serial_device = self.declare_parameter(
+            "serial_device", '/dev/ttyUSB0').value or '/dev/ttyUSB0'
         # parse csv file
-        csv_file = self.declare_parameter("csv_file")
-        if csv_file:
-            csv_file = csv_file.value
+        csv_file = self.declare_parameter("csv_file", '').value
         # parse frame_id
-        self.frame_id = self.declare_parameter("frame_id")
-        self.frame_id = self.frame_id._value if self.frame_id else 'map'
+        self.frame_id = self.declare_parameter(
+            "frame_id", 'map').value or 'map'
         # ceate rx stream
         self.rx_stream = CsvRxStream(serial_device, csv_file)
         # print start message

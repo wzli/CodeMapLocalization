@@ -86,14 +86,17 @@ static esp_err_t event_handler(void* ctx, system_event_t* event) {
 void wifi_init_softap() {
     if (strcmp(EXAMPLE_IP_ADDR, "192.168.4.1")) {
         int a, b, c, d;
-        sscanf(EXAMPLE_IP_ADDR, "%d.%d.%d.%d", &a, &b, &c, &d);
-        tcpip_adapter_ip_info_t ip_info;
-        IP4_ADDR(&ip_info.ip, a, b, c, d);
-        IP4_ADDR(&ip_info.gw, a, b, c, d);
-        IP4_ADDR(&ip_info.netmask, 255, 255, 255, 0);
-        ESP_ERROR_CHECK(tcpip_adapter_dhcps_stop(WIFI_IF_AP));
-        ESP_ERROR_CHECK(tcpip_adapter_set_ip_info(WIFI_IF_AP, &ip_info));
-        ESP_ERROR_CHECK(tcpip_adapter_dhcps_start(WIFI_IF_AP));
+        if (sscanf(EXAMPLE_IP_ADDR, "%d.%d.%d.%d", &a, &b, &c, &d) == 4) {
+            tcpip_adapter_ip_info_t ip_info;
+            IP4_ADDR(&ip_info.ip, a, b, c, d);
+            IP4_ADDR(&ip_info.gw, a, b, c, d);
+            IP4_ADDR(&ip_info.netmask, 255, 255, 255, 0);
+            ESP_ERROR_CHECK(tcpip_adapter_dhcps_stop(WIFI_IF_AP));
+            ESP_ERROR_CHECK(tcpip_adapter_set_ip_info(WIFI_IF_AP, &ip_info));
+            ESP_ERROR_CHECK(tcpip_adapter_dhcps_start(WIFI_IF_AP));
+        } else {
+            ESP_LOGE(TAG, "Invalid server IP address: %s", EXAMPLE_IP_ADDR);
+        }
     }
     wifi_config_t wifi_config;
     memset(&wifi_config, 0, sizeof(wifi_config_t));
@@ -108,8 +111,7 @@ void wifi_init_softap() {
 
     ESP_ERROR_CHECK(esp_wifi_set_config(ESP_IF_WIFI_AP, &wifi_config));
 
-    ESP_LOGI(TAG, "wifi_init_softap finished.SSID:%s password:%s", EXAMPLE_ESP_WIFI_AP_SSID,
-            EXAMPLE_ESP_WIFI_AP_PASS);
+    ESP_LOGI(TAG, "wifi_init_softap finished. SSID:%s", EXAMPLE_ESP_WIFI_AP_SSID);
 }
 
 void wifi_init_sta() {
@@ -121,8 +123,7 @@ void wifi_init_sta() {
     ESP_ERROR_CHECK(esp_wifi_set_config(ESP_IF_WIFI_STA, &wifi_config));
 
     ESP_LOGI(TAG, "wifi_init_sta finished.");
-    ESP_LOGI(
-            TAG, "connect to ap SSID:%s password:%s", EXAMPLE_ESP_WIFI_SSID, EXAMPLE_ESP_WIFI_PASS);
+    ESP_LOGI(TAG, "connect to ap SSID:%s", EXAMPLE_ESP_WIFI_SSID);
 }
 
 void app_wifi_main() {
