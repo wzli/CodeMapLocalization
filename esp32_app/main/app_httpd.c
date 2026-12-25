@@ -236,20 +236,20 @@ void app_httpd_main() {
             {"/cam_params", HTTP_GET, cam_params_handler, NULL},
             {"/location", HTTP_GET, location_handler, NULL},
             // uris for setting camera params
-            {"/set_contrast", HTTP_GET, set_cam_param_handler, s->set_contrast},
-            {"/set_aec", HTTP_GET, set_cam_param_handler, s->set_exposure_ctrl},
-            {"/set_aec2", HTTP_GET, set_cam_param_handler, s->set_aec2},
-            {"/set_aec_value", HTTP_GET, set_cam_param_handler, s->set_aec_value},
-            {"/set_ae_level", HTTP_GET, set_cam_param_handler, s->set_ae_level},
-            {"/set_agc", HTTP_GET, set_cam_param_handler, s->set_gain_ctrl},
-            {"/set_agc_gain", HTTP_GET, set_cam_param_handler, s->set_agc_gain},
-            {"/set_gainceiling", HTTP_GET, set_cam_param_handler, s->set_gainceiling},
-            {"/set_raw_gma", HTTP_GET, set_cam_param_handler, s->set_raw_gma},
-            {"/set_lenc", HTTP_GET, set_cam_param_handler, s->set_lenc},
-            {"/set_bpc", HTTP_GET, set_cam_param_handler, s->set_bpc},
-            {"/set_wpc", HTTP_GET, set_cam_param_handler, s->set_wpc},
-            {"/set_hmirror", HTTP_GET, set_cam_param_handler, s->set_hmirror},
-            {"/set_vflip", HTTP_GET, set_cam_param_handler, s->set_vflip},
+            {"/set_contrast", HTTP_GET, set_cam_param_handler, s ? s->set_contrast : NULL},
+            {"/set_aec", HTTP_GET, set_cam_param_handler, s ? s->set_exposure_ctrl : NULL},
+            {"/set_aec2", HTTP_GET, set_cam_param_handler, s ? s->set_aec2 : NULL},
+            {"/set_aec_value", HTTP_GET, set_cam_param_handler, s ? s->set_aec_value : NULL},
+            {"/set_ae_level", HTTP_GET, set_cam_param_handler, s ? s->set_ae_level : NULL},
+            {"/set_agc", HTTP_GET, set_cam_param_handler, s ? s->set_gain_ctrl : NULL},
+            {"/set_agc_gain", HTTP_GET, set_cam_param_handler, s ? s->set_agc_gain : NULL},
+            {"/set_gainceiling", HTTP_GET, set_cam_param_handler, s ? s->set_gainceiling : NULL},
+            {"/set_raw_gma", HTTP_GET, set_cam_param_handler, s ? s->set_raw_gma : NULL},
+            {"/set_lenc", HTTP_GET, set_cam_param_handler, s ? s->set_lenc : NULL},
+            {"/set_bpc", HTTP_GET, set_cam_param_handler, s ? s->set_bpc : NULL},
+            {"/set_wpc", HTTP_GET, set_cam_param_handler, s ? s->set_wpc : NULL},
+            {"/set_hmirror", HTTP_GET, set_cam_param_handler, s ? s->set_hmirror : NULL},
+            {"/set_vflip", HTTP_GET, set_cam_param_handler, s ? s->set_vflip : NULL},
     };
     httpd_config_t config = HTTPD_DEFAULT_CONFIG();
     config.core_id = 0;
@@ -259,6 +259,9 @@ void app_httpd_main() {
     if (httpd_start(&httpd, &config) == ESP_OK) {
         ESP_LOGI(TAG, "Starting web server on port: '%d'", config.server_port);
         for (int i = 0; i < config.max_uri_handlers; ++i) {
+            if (uris[i].handler == set_cam_param_handler && !uris[i].user_ctx) {
+                continue;
+            }
             int err = httpd_register_uri_handler(httpd, uris + i);
             ESP_LOGI(TAG, "registered URI handler at %s err %d\n", uris[i].uri, err);
         }

@@ -3,6 +3,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "freertos/queue.h"
+#include "esp_camera.h"
 
 #undef MAX
 #undef MIN
@@ -24,3 +25,4 @@ void app_httpd_main();
 void app_record_main();
 
 void set_flash_led(int level);
+void record_submit_frame(const camera_fb_t* fb);

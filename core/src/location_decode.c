@@ -40,6 +40,8 @@ bool outlier_filter_location(OutlierFilter* ctx, const ScaleMatch* new_match) {
     }
     if (new_match->location.x == ctx->filtered_match.location.x &&
             new_match->location.y == ctx->filtered_match.location.y) {
+        ctx->rejection_count = 0;
+        ctx->filtered_match = *new_match;
         return true;
     }
     int32_t dx = new_match->location.x - ctx->filtered_match.location.x;
